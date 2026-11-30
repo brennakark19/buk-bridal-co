@@ -1,0 +1,5 @@
+:HL["/buk-bridal-co/_next/static/chunks/3g-q0fqfpjp9n.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"demo","h":96,"c":"$Q2"}]]
+0:{"b":"WUHAU84r5NV2xauRezdAg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
