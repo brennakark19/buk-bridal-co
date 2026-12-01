@@ -1,6 +1,6 @@
-:HL["/buk-bridal-co/_next/static/chunks/3g-q0fqfpjp9n.css","style"]
+:HL["/buk-bridal-co/_next/static/chunks/0590ftss7un8v.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"vendors","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"demo","h":96,"c":"$Q2"}]]
-0:{"b":"WUHAU84r5NV2xauRezdAg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"QDJ5yOouKvoEmFdq69y9X","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
