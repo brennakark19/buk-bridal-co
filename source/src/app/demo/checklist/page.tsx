@@ -4,7 +4,7 @@ import { usePlanner } from "@/lib/store";
 import { PageTitle, Panel, Empty } from "@/components/planner/Shell";
 import { TextInput } from "@/components/planner/inputs";
 import { bucketTasks, blocked, findCycle, proposeShift, progress, type Task } from "@/lib/tasks";
-import { fmtDate } from "@/lib/derive";
+import { fmtDate, fmtTime } from "@/lib/derive";
 import { uid } from "@/lib/model";
 
 export default function Checklist() {
@@ -26,7 +26,7 @@ export default function Checklist() {
     const waiting = blockedIds.get(t.id);
     return (
       <li className="py-3 border-t hairline grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 items-start">
-        <input type="checkbox" className="accent-espresso w-4 h-4 mt-1.5" aria-label={`Done: ${t.title}`} checked={t.done}
+        <input type="checkbox" className="accent-blue-ink w-4 h-4 mt-1.5" aria-label={`Done: ${t.title}`} checked={t.done}
           onChange={(e) => update(`${e.target.checked ? "Completed" : "Reopened"} “${t.title}”`, (d) => { d.tasks.find((x) => x.id === t.id)!.done = e.target.checked; })} />
         <div className="min-w-0">
           <TextInput label="Task" value={t.title} required className={`!border-transparent !bg-transparent !px-0 ${t.done ? "line-through text-espresso-soft" : ""}`} onCommit={(v) => update(`Renamed task to “${v}”`, (d) => { d.tasks.find((x) => x.id === t.id)!.title = v; })} />
@@ -39,7 +39,7 @@ export default function Checklist() {
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
               {data.tasks.filter((x) => x.id !== t.id).map((x) => (
                 <label key={x.id} className="flex gap-1 items-center">
-                  <input type="checkbox" className="accent-espresso" checked={!!t.dependsOn?.includes(x.id)} onChange={(e) => {
+                  <input type="checkbox" className="accent-blue-ink" checked={!!t.dependsOn?.includes(x.id)} onChange={(e) => {
                     const next = e.target.checked ? [...(t.dependsOn || []), x.id] : (t.dependsOn || []).filter((i) => i !== x.id);
                     const test = data.tasks.map((y) => (y.id === t.id ? { ...y, dependsOn: next } : y));
                     if (findCycle(test)) return alertCycle();
@@ -124,7 +124,7 @@ function Appointments() {
     <Panel title="Appointments">
       {list.length ? <ul className="space-y-2 text-sm">{list.map((a) => (
         <li key={a.id} className="flex justify-between gap-2 border-t hairline pt-2">
-          <span>{a.title}<span className="block text-xs text-espresso-soft">{fmtDate(a.date, { weekday: "short", month: "short", day: "numeric" })}{a.time ? ` · ${a.time}` : ""}{a.where ? ` · ${a.where}` : ""}</span></span>
+          <span>{a.title}<span className="block text-xs text-espresso-soft">{fmtDate(a.date, { weekday: "short", month: "short", day: "numeric" })}{a.time ? ` · ${fmtTime(a.time)}` : ""}{a.where ? ` · ${a.where}` : ""}</span></span>
           <button className="text-xs underline text-rose" onClick={() => update(`Removed appointment ${a.title}`, (d) => { d.appointments = d.appointments.filter((x) => x.id !== a.id); })}>Remove</button>
         </li>
       ))}</ul> : <Empty>No appointments yet.</Empty>}

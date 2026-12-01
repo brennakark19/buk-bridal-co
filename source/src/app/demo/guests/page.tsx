@@ -90,12 +90,12 @@ export default function Guests() {
               <div className="overflow-x-auto -mx-2">
                 <table className="w-full text-sm min-w-[720px]">
                   <thead><tr className="eyebrow !text-[.6rem] text-left">
-                    <th className="p-2"><input type="checkbox" aria-label="Select all shown" className="accent-espresso" checked={filtered.every((g) => selected.has(g.id))} onChange={(e) => setSelected(e.target.checked ? new Set(filtered.map((g) => g.id)) : new Set())} /></th>
+                    <th className="p-2"><input type="checkbox" aria-label="Select all shown" className="accent-blue-ink" checked={filtered.every((g) => selected.has(g.id))} onChange={(e) => setSelected(e.target.checked ? new Set(filtered.map((g) => g.id)) : new Set())} /></th>
                     <th className="p-2">Name</th><th className="p-2">Tier</th><th className="p-2">RSVP</th><th className="p-2">Meal</th><th className="p-2">+1</th><th className="p-2">Address</th><th className="p-2"></th>
                   </tr></thead>
                   <tbody>{filtered.map((g) => (
                     <tr key={g.id} className="border-t hairline align-top">
-                      <td className="p-2"><input type="checkbox" className="accent-espresso" aria-label={`Select ${g.first} ${g.last}`} checked={selected.has(g.id)} onChange={(e) => { const s = new Set(selected); if (e.target.checked) s.add(g.id); else s.delete(g.id); setSelected(s); }} /></td>
+                      <td className="p-2"><input type="checkbox" className="accent-blue-ink" aria-label={`Select ${g.first} ${g.last}`} checked={selected.has(g.id)} onChange={(e) => { const s = new Set(selected); if (e.target.checked) s.add(g.id); else s.delete(g.id); setSelected(s); }} /></td>
                       <td className="p-2 min-w-40">
                         <div className="flex gap-1"><TextInput label="First name" value={g.first} required className="!px-1 !py-0.5" onCommit={(v) => setG(g.id, `Renamed guest to ${v}`, (x) => { x.first = v; })} /><TextInput label="Last name" value={g.last} className="!px-1 !py-0.5" onCommit={(v) => setG(g.id, `Updated last name`, (x) => { x.last = v; })} /></div>
                         <span className="text-xs text-espresso-soft">{g.relationship}{g.isChild ? " · child" : ""}{g.wave ? ` · wave ${g.wave}` : ""}{g.dietary ? ` · ${g.dietary}` : ""}</span>
@@ -103,7 +103,7 @@ export default function Guests() {
                       <td className="p-2"><select className="field !py-1 !w-14" aria-label={`Tier for ${g.first}`} value={g.tier} onChange={(e) => setG(g.id, `${g.first}: ${e.target.value}-list`, (x) => { x.tier = e.target.value as Tier; })}>{TIERS.map((t) => <option key={t}>{t}</option>)}</select></td>
                       <td className="p-2"><select className="field !py-1 !text-xs" aria-label={`RSVP for ${g.first}`} value={g.rsvp} onChange={(e) => setG(g.id, `${g.first} ${g.last}: ${e.target.value.replace("_", " ")}`, (x) => { x.rsvp = e.target.value as Rsvp; })}>{RSVPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></td>
                       <td className="p-2"><TextInput label={`Meal for ${g.first}`} value={g.meal} className="!py-1 !text-xs !w-28" onCommit={(v) => setG(g.id, `${g.first}: meal ${v || "cleared"}`, (x) => { x.meal = v || undefined; })} /></td>
-                      <td className="p-2 text-center"><input type="checkbox" className="accent-espresso" aria-label={`Plus-one for ${g.first}`} checked={!!g.plusOneAllowed} onChange={(e) => setG(g.id, `${g.first}: plus-one ${e.target.checked ? "allowed" : "removed"}`, (x) => { x.plusOneAllowed = e.target.checked; })} /></td>
+                      <td className="p-2 text-center"><input type="checkbox" className="accent-blue-ink" aria-label={`Plus-one for ${g.first}`} checked={!!g.plusOneAllowed} onChange={(e) => setG(g.id, `${g.first}: plus-one ${e.target.checked ? "allowed" : "removed"}`, (x) => { x.plusOneAllowed = e.target.checked; })} /></td>
                       <td className="p-2"><TextInput label={`Address for ${g.first}`} value={g.address} className="!py-1 !text-xs" placeholder="—" onCommit={(v) => setG(g.id, `${g.first}: address updated`, (x) => { x.address = v || undefined; })} /></td>
                       <td className="p-2"><button className="text-xs underline text-rose" onClick={() => update(`Removed ${g.first} ${g.last}`, (d) => { d.guests = d.guests.filter((x) => x.id !== g.id); })}>Remove</button></td>
                     </tr>
@@ -130,7 +130,7 @@ export default function Guests() {
             {wave.suggested.length > 0 && (
               <>
                 <ul className="space-y-1 text-sm max-h-48 overflow-auto">{wave.suggested.map((g) => (
-                  <li key={g.id}><label className="flex gap-2 items-center"><input type="checkbox" className="accent-espresso" checked={waveSel.has(g.id)} onChange={(e) => { const s = new Set(waveSel); if (e.target.checked) s.add(g.id); else s.delete(g.id); setWaveSel(s); }} />{g.first} {g.last} <span className="text-xs text-espresso-soft">{g.tier}{g.plusOneAllowed ? " +1" : ""}</span></label></li>
+                  <li key={g.id}><label className="flex gap-2 items-center"><input type="checkbox" className="accent-blue-ink" checked={waveSel.has(g.id)} onChange={(e) => { const s = new Set(waveSel); if (e.target.checked) s.add(g.id); else s.delete(g.id); setWaveSel(s); }} />{g.first} {g.last} <span className="text-xs text-espresso-soft">{g.tier}{g.plusOneAllowed ? " +1" : ""}</span></label></li>
                 ))}</ul>
                 <button className="btn btn-dark w-full mt-3 !py-2" disabled={!waveSel.size} onClick={() => {
                   const names = [...waveSel].map((id) => byId.get(id)?.first).join(", ");
@@ -179,7 +179,7 @@ function AddGuest() {
       <input className="field" aria-label="Last name" placeholder="Last name" value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} />
       <input className="field" aria-label="Relationship" placeholder="Relationship" value={f.relationship} onChange={(e) => setF({ ...f, relationship: e.target.value })} />
       <select className="field" aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value as Tier })}>{TIERS.map((t) => <option key={t}>{t}</option>)}</select>
-      <label className="text-xs flex gap-1 items-center"><input type="checkbox" className="accent-espresso" checked={f.plusOne} onChange={(e) => setF({ ...f, plusOne: e.target.checked })} />+1</label>
+      <label className="text-xs flex gap-1 items-center"><input type="checkbox" className="accent-blue-ink" checked={f.plusOne} onChange={(e) => setF({ ...f, plusOne: e.target.checked })} />+1</label>
       <button className="btn btn-dark !py-2.5">Add guest</button>
       {err && <p role="alert" className="text-rose text-xs sm:col-span-6">{err}</p>}
     </form>

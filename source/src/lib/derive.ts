@@ -48,3 +48,11 @@ export const daysUntil = (iso?: string, today = new Date()) => {
 
 export const fmtDate = (iso?: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
   iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-US", opts) : "";
+
+/** "19:00" → "7:00 PM" */
+export const fmtTime = (t?: string) => {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  if (!Number.isFinite(h)) return t;
+  return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};

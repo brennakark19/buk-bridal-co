@@ -48,7 +48,7 @@ function Start() {
         <p className="ribbon mt-10">{pkg ? pkg.name : "Start your BUK"}</p>
         <h1 className="display text-5xl mt-4">Let's begin your BUK</h1>
         <p className="text-espresso-soft mt-3 text-sm">Three short steps. We'll build a checklist timed to your date and a starting budget you can change anytime. For now your BUK is saved in this browser; accounts and checkout open once pricing is approved.</p>
-        <ol className="flex gap-2 mt-8" aria-label="Progress">{[0, 1, 2].map((i) => <li key={i} className={`h-1 flex-1 ${i <= step ? "bg-espresso" : "bg-line"}`} aria-current={i === step ? "step" : undefined}><span className="sr-only">Step {i + 1}</span></li>)}</ol>
+        <ol className="flex gap-2 mt-8" aria-label="Progress">{[0, 1, 2].map((i) => <li key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-blue-deep" : "bg-line"}`} aria-current={i === step ? "step" : undefined}><span className="sr-only">Step {i + 1}</span></li>)}</ol>
 
         {errors.length > 0 && <div role="alert" className="mt-6 text-sm text-rose">{errors.map((e) => <p key={e}>{e}</p>)}</div>}
 

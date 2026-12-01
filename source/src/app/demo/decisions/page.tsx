@@ -74,7 +74,7 @@ export default function Decisions() {
           </Panel>
           <Panel title="About your plan">
             {([["outdoorElements", "Some of our plans are outdoors"], ["hasRainPlan", "We have a weather backup plan"], ["hasDayOfTimeline", "Our day-of timeline is written"]] as const).map(([k, label]) => (
-              <label key={k} className="flex gap-2 items-center text-sm py-1"><input type="checkbox" className="accent-espresso" checked={data.flags[k]} onChange={(e) => update(`${label}: ${e.target.checked ? "yes" : "no"}`, (x) => { x.flags[k] = e.target.checked; })} />{label}</label>
+              <label key={k} className="flex gap-2 items-center text-sm py-1"><input type="checkbox" className="accent-blue-ink" checked={data.flags[k]} onChange={(e) => update(`${label}: ${e.target.checked ? "yes" : "no"}`, (x) => { x.flags[k] = e.target.checked; })} />{label}</label>
             ))}
           </Panel>
         </div>

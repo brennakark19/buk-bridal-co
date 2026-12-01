@@ -125,7 +125,7 @@ function LineEditor({ line }: { line: BudgetLine }) {
         <label>Gratuity %<NumInput label="Gratuity percent" value={line.gratuityPct ?? 0} step={0.5} onCommit={(v) => set(`${line.item}: gratuity ${v}%`, (l) => { l.gratuityPct = v; })} /></label>
         <label>Delivery fee<MoneyInput label="Delivery fee" className="w-full" cents={line.deliveryFee || 0} onCommit={(v) => set(`${line.item}: delivery ${formatMoney(v)}`, (l) => { l.deliveryFee = v; })} /></label>
       </div>
-      <label className="text-xs flex items-center gap-2"><input type="checkbox" className="accent-espresso" checked={!!line.taxOnServiceFee} onChange={(e) => set(`${line.item}: tax on service fee ${e.target.checked ? "on" : "off"}`, (l) => { l.taxOnServiceFee = e.target.checked; })} />Tax also applies to the service fee</label>
+      <label className="text-xs flex items-center gap-2"><input type="checkbox" className="accent-blue-ink" checked={!!line.taxOnServiceFee} onChange={(e) => set(`${line.item}: tax on service fee ${e.target.checked ? "on" : "off"}`, (l) => { l.taxOnServiceFee = e.target.checked; })} />Tax also applies to the service fee</label>
       <p className="text-xs text-espresso-soft">Base {formatMoney(t.base)} + service {formatMoney(t.serviceFee)} + tax {formatMoney(t.tax)} + gratuity {formatMoney(t.gratuity)} + fees {formatMoney(t.flatFees)} = <strong className="text-espresso">{formatMoney(t.total)}</strong></p>
 
       <div>

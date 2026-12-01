@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePlanner } from "@/lib/store";
 import { PageTitle, Panel, Empty, Stat } from "@/components/planner/Shell";
 import { WIDGETS, type WidgetId, type WidgetPref, type WeddingData } from "@/lib/model";
-import { summary, snapshot, daysUntil, fmtDate } from "@/lib/derive";
+import { summary, snapshot, daysUntil, fmtDate, fmtTime } from "@/lib/derive";
 import { formatMoney, paymentsDue } from "@/lib/finance";
 import { bucketTasks, progress, openDecisions, whatAmIForgetting } from "@/lib/tasks";
 import { capacitySummary } from "@/lib/guests";
@@ -102,8 +102,8 @@ function Widget({ id, data }: { id: WidgetId; data: WeddingData }) {
       const booked = data.vendors.filter((v) => v.stage === "booked").length;
       return (
         <Panel title="Planning progress">
-          <div className="h-2 bg-line" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Checklist complete">
-            <div className="h-2 bg-espresso" style={{ width: `${p.pct}%` }} />
+          <div className="h-2 bg-line rounded-full" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Checklist complete">
+            <div className="h-2 bg-blue-deep rounded-full" style={{ width: `${p.pct}%` }} />
           </div>
           <div className="grid grid-cols-3 gap-4 mt-5">
             <Stat value={`${p.pct}%`} label="checklist" />
@@ -119,7 +119,7 @@ function Widget({ id, data }: { id: WidgetId; data: WeddingData }) {
         <Panel title="Upcoming appointments">
           {upcoming.length ? (
             <ul className="divide-y hairline">{upcoming.map((a) => (
-              <li key={a.id} className="py-2.5 flex justify-between gap-4 text-sm"><span>{a.title}{a.where && <span className="text-espresso-soft"> · {a.where}</span>}</span><span className="text-espresso-soft whitespace-nowrap">{fmtDate(a.date, { weekday: "short", month: "short", day: "numeric" })}{a.time ? ` · ${a.time}` : ""}</span></li>
+              <li key={a.id} className="py-2.5 flex justify-between gap-4 text-sm"><span>{a.title}{a.where && <span className="text-espresso-soft"> · {a.where}</span>}</span><span className="text-espresso-soft whitespace-nowrap">{fmtDate(a.date, { weekday: "short", month: "short", day: "numeric" })}{a.time ? ` · ${fmtTime(a.time)}` : ""}</span></li>
             ))}</ul>
           ) : <Empty>Nothing scheduled. Add appointments from the checklist page.</Empty>}
         </Panel>
@@ -133,7 +133,7 @@ function Widget({ id, data }: { id: WidgetId; data: WeddingData }) {
           {rows.length ? (
             <ul className="divide-y hairline">{rows.map(({ t, overdue }) => (
               <li key={t.id} className="py-2.5 flex items-center gap-3 text-sm">
-                <input type="checkbox" className="accent-espresso w-4 h-4" aria-label={`Mark “${t.title}” done`} checked={t.done}
+                <input type="checkbox" className="accent-blue-ink w-4 h-4" aria-label={`Mark “${t.title}” done`} checked={t.done}
                   onChange={() => update(`Completed “${t.title}”`, (d) => { d.tasks.find((x) => x.id === t.id)!.done = true; })} />
                 <span className="flex-1">{t.title}</span>
                 <span className={overdue ? "text-rose" : "text-espresso-soft"}>{overdue ? `Overdue · ${fmtDate(t.due)}` : fmtDate(t.due, { weekday: "short" })}</span>

@@ -22,21 +22,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen overflow-x-clip md:grid md:grid-cols-[230px_1fr]">
-      <aside className={`no-print bg-paper border-r hairline md:sticky md:top-0 md:h-screen flex flex-col ${open ? "" : "max-md:hidden"}`}>
+      <aside className={`no-print bg-paper/80 backdrop-blur border-r hairline md:sticky md:top-0 md:h-screen flex flex-col ${open ? "" : "max-md:hidden"}`}>
         <div className="stripes h-2" aria-hidden />
-        <div className="p-6"><Logo small href="/" /></div>
+        <div className="p-7 text-center"><Logo small href="/" /><div className="pearls mt-5" /></div>
         <nav className="flex-1 px-3" aria-label="Planner">
           {NAV.map(([href, label]) => {
             const active = path === href;
             return (
               <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
-                className={`block px-3 py-2.5 text-sm border-l-2 ${active ? "border-espresso bg-blue/50" : "border-transparent hover:bg-ivory"}`}>
+                className={`block px-4 py-2.5 my-0.5 text-sm rounded-full ${active ? "bg-blue/70 text-espresso" : "text-espresso-soft hover:bg-blush"}`}>
                 {label}
               </Link>
             );
           })}
         </nav>
-        {data?.demo && <p className="m-4 p-3 text-xs bg-blue/40 leading-relaxed">You're viewing a <strong>fictional demo</strong>. Changes save only in this browser.</p>}
+        {data?.demo && <p className="m-4 p-4 text-xs bg-blue-soft rounded-2xl leading-relaxed">You're viewing a <strong>fictional demo</strong>. Changes save only in this browser.</p>}
       </aside>
 
       <div className="min-w-0">
@@ -49,7 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {status === "loading" ? <Loading /> : children}
         </main>
         {canUndo && (
-          <div role="status" className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 bg-espresso text-ivory text-sm px-4 py-2.5 flex gap-4 items-center shadow-lg z-30">
+          <div role="status" className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 bg-paper text-espresso border hairline rounded-full text-sm px-5 py-2.5 flex gap-4 items-center shadow-lg z-30">
             <span className="max-w-[50vw] truncate">{lastChange}</span>
             <button className="underline" onClick={undo}>Undo</button>
           </div>
@@ -67,7 +67,7 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        {eyebrow && <p className="script text-2xl text-blue-ink">{eyebrow.toLowerCase()}</p>}
         <h1 className="display text-4xl md:text-5xl mt-1">{title}</h1>
       </div>
       {children}
