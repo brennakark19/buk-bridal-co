@@ -286,31 +286,19 @@ function Hero({ data }: { data: WeddingData }) {
   const parts = [["days", Math.floor(left / 864e5)], ["hours", Math.floor(left / 36e5) % 24], ["minutes", Math.floor(left / 6e4) % 60], ["seconds", Math.floor(left / 1e3) % 60]] as const;
   const flakes = Array.from({ length: 28 }, (_, i) => ({ left: (i * 37) % 100, delay: (i * 1.7) % 12, dur: 9 + (i % 7), size: 2 + (i % 3) }));
   return (
-    <section className="p-hero" aria-label="Wedding overview">
-      {data.heroPhoto ? (
+    <section className={`p-hero ${data.heroPhoto ? "" : "light"}`} aria-label="Wedding overview">
+      {data.heroPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- couple's own uploaded photo (data URL)
         <img className="bg" src={data.heroPhoto} alt="" />
-      ) : (
-        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 30%, #6d6d6a, #2a2a28 70%)" }} aria-hidden>
-          <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 w-full h-full opacity-40">
-            <g fill="#1d1d1b">
-              <path d="M0 600 V470 Q150 430 300 470 T600 460 T900 470 T1200 455 V600Z" opacity=".7" />
-              <path d="M520 600 V300 L600 160 L680 300 V600Z" /><path d="M590 160 L600 90 L610 160Z" />
-              <rect x="420" y="330" width="360" height="270" /><path d="M410 335 L600 240 L790 335Z" />
-              <path d="M150 600 C150 520 170 460 200 420 C230 460 250 520 250 600Z" opacity=".8" />
-              <path d="M960 600 C960 510 980 450 1010 400 C1040 450 1060 510 1060 600Z" opacity=".8" />
-            </g>
-          </svg>
-        </div>
       )}
-      <div className="shade" aria-hidden />
+      {data.heroPhoto && <div className="shade" aria-hidden />}
       {flakes.map((f, i) => <span key={i} className="flake" style={{ left: `${f.left}%`, animationDelay: `-${f.delay}s`, animationDuration: `${f.dur}s`, width: f.size, height: f.size }} aria-hidden />)}
       <div className="relative px-6 py-20">
         <p className="caps">Together with their families</p>
         <p className="names mt-4">{familyName(data)}</p>
         {data.date && <p className="caps mt-6">{fmtDate(data.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>}
         {(data.venue || data.city) && <p className="caps mt-4">{[data.city].filter(Boolean).join("")}</p>}
-        <div className="mx-auto mt-8 h-px w-28 bg-white/50" />
+        {data.heroPhoto ? <div className="mx-auto mt-8 h-px w-28 bg-white/50" /> : <div className="pearls mt-8" />}
         {target && now !== null && (
           <div className="mt-8 flex justify-center gap-6 sm:gap-12" role="timer" aria-label="Countdown to the wedding">
             {parts.map(([l, n]) => <div key={l}><p className="cd">{n}</p><p className="caps !text-[.62rem] mt-2">{l}</p></div>)}
@@ -318,7 +306,7 @@ function Hero({ data }: { data: WeddingData }) {
         )}
       </div>
       <div className="absolute bottom-4 right-4 flex gap-2 no-print">
-        <button className="text-xs bg-black/40 hover:bg-black/60 rounded-full px-4 py-2" onClick={() => fileRef.current?.click()}>{data.heroPhoto ? "Change photo" : "Add your photo"}</button>
+        <button className={`text-xs rounded-full px-4 py-2 ${data.heroPhoto ? "bg-black/40 hover:bg-black/60" : "btn btn-ghost !text-[.62rem] !py-2"}`} onClick={() => fileRef.current?.click()}>{data.heroPhoto ? "Change photo" : "Add your photo"}</button>
         {data.heroPhoto && <button className="text-xs bg-black/40 hover:bg-black/60 rounded-full px-4 py-2" onClick={() => update("Removed the cover photo", (d) => { delete d.heroPhoto; })}>Remove</button>}
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => {
           const f = e.target.files?.[0]; e.target.value = "";

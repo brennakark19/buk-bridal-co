@@ -21,7 +21,7 @@ export default function Settings() {
             <label>Partner one<TextInput label="Partner one" value={data.couple.partner1} required onCommit={(v) => update(`Name → ${v}`, (d) => { d.couple.partner1 = v; })} /></label>
             <label>Partner two<TextInput label="Partner two" value={data.couple.partner2} required onCommit={(v) => update(`Name → ${v}`, (d) => { d.couple.partner2 = v; })} /></label>
             <label>Married last name <span className="text-espresso-soft">(for “The ___s”)</span><TextInput label="Last name" value={data.couple.lastName} onCommit={(v) => update(`Last name → ${v}`, (d) => { d.couple.lastName = v || undefined; })} /></label>
-            <label>Design collection
+            <label>Design collection <span className="text-espresso-soft">(for your wedding website)</span>
               <select className="field" value={data.collection} onChange={(e) => update(`Design → ${COLLECTIONS.find((c) => c.slug === e.target.value)?.name}`, (d) => { d.collection = e.target.value; })}>
                 {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
               </select>

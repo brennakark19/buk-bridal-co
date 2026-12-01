@@ -1,17 +1,8 @@
 "use client";
-import "@fontsource/bodoni-moda/400.css";
-import "@fontsource/italianno/400.css";
-import "@fontsource/great-vibes/400.css";
-import "@fontsource/fraunces/400.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/allura/400.css";
-import "@fontsource/playfair-display/400.css";
-import "@fontsource/lora/400.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePlanner } from "@/lib/store";
 import { weddingTitle } from "@/lib/model";
-import { COLLECTIONS } from "@/config/collections";
 import { Envelope } from "./Envelope";
 
 export const TABS = [
@@ -33,17 +24,17 @@ export const TABS = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = (usePathname() || "/demo").replace(/\/$/, "") || "/demo";
   const { data, status, error, canUndo, undo, lastChange } = usePlanner();
-  const c = COLLECTIONS.find((x) => x.slug === data?.collection) || COLLECTIONS[0];
-  const k = c.colors;
+  // The planner always wears the BUK Bridal Co. look; design collections style the guest website.
   const vars = {
-    "--p-bg": k.bg, "--p-paper": k.paper, "--p-ink": k.ink, "--p-muted": k.muted, "--p-line": k.line,
-    "--p-accent": k.accent, "--p-accent2": k.accent2, "--p-seal": k.seal,
-    "--p-display": `'${c.fonts.display}', Georgia, serif`, "--p-script": `'${c.fonts.script}', cursive`, "--p-body": `'${c.fonts.body}', system-ui, sans-serif`,
+    "--p-bg": "#faf7f2", "--p-paper": "#fffdfa", "--p-ink": "#4b2e2a", "--p-muted": "#8a6d64", "--p-line": "#efe5d8",
+    "--p-accent": "#5f9f98", "--p-accent2": "#8fcfc8", "--p-seal": "#8fcfc8",
+    "--p-display": "'Cormorant Garamond', Georgia, serif", "--p-script": "'Pinyon Script', cursive", "--p-body": "'Jost', system-ui, sans-serif",
   } as React.CSSProperties;
 
   return (
     <div className="planner" style={vars}>
       {data && <Envelope data={data} />}
+      <div className="stripes h-2 no-print" aria-hidden />
       <header className="no-print p-header">
         <div className="max-w-6xl mx-auto px-5 md:px-8 pt-6 flex items-center justify-between gap-4">
           <Link href="/demo" className="script p-title">{data ? weddingTitle(data) : "Your BUK"}</Link>
@@ -77,10 +68,10 @@ export function Page({ eyebrow, title, lead, actions, children }: { eyebrow?: st
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
       <header className="mb-10 pb-8 border-b hairline flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl flex-1 min-w-[16rem]">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
           <h1 className="script p-h1">{title}</h1>
-          {lead && <p className="mt-4 text-lg leading-relaxed text-espresso-soft">{lead}</p>}
+          {lead && <div className="mt-4 text-lg leading-relaxed text-espresso-soft">{lead}</div>}
         </div>
         {actions && <div className="flex flex-wrap gap-2 no-print">{actions}</div>}
       </header>

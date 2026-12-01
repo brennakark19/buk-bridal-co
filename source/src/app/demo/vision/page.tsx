@@ -17,7 +17,7 @@ export default function Vision() {
 
   return (
     <Page eyebrow="The aesthetic" title="Our vision"
-      lead={<textarea aria-label="Describe your vision" className="p-input resize-none w-full min-h-[5.5rem] text-lg leading-relaxed" placeholder="Describe the feeling of your day — the setting, the light, the mood…" defaultValue={v.text}
+      lead={<textarea aria-label="Describe your vision" className="p-input resize-y w-full min-h-[8rem] text-lg leading-relaxed" placeholder="Describe the feeling of your day — the setting, the light, the mood…" defaultValue={v.text}
         onBlur={(e) => e.target.value !== v.text && update("Updated your vision", (d) => { d.vision.text = e.target.value; })} />}
       actions={<>
         <button className="btn btn-ghost !px-4" aria-label="Scroll photos left" onClick={() => scroll(-1)}>←</button>
