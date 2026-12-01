@@ -9,7 +9,8 @@ const $ = (d: number) => Math.round(d * 100);
 /** Builds dates relative to today so the demo always has "this week" items. */
 export function demoWedding(today = new Date()): WeddingData {
   const iso = (days: number) => new Date(today.getTime() + days * 864e5).toISOString().slice(0, 10);
-  const wedding = new Date(today.getFullYear() + 1, 5, 17);
+  const wedding = new Date(today.getFullYear() + 1, 5, 14);
+  wedding.setDate(wedding.getDate() + ((6 - wedding.getDay() + 7) % 7)); // a Saturday
   const guests: Guest[] = [
     { id: "g1", householdId: "h1", first: "Margaret", last: "Whitmore", relationship: "Groom family", tier: "A", rsvp: "attending", meal: "Beef", address: "14 Elm Court, Evanston, IL", events: ["ceremony", "reception", "rehearsal"] },
     { id: "g2", householdId: "h1", first: "Charles", last: "Whitmore", relationship: "Groom family", tier: "A", rsvp: "attending", meal: "Beef", address: "14 Elm Court, Evanston, IL", events: ["ceremony", "reception", "rehearsal"] },
