@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { usePlanner } from "@/lib/store";
 import { Logo } from "@/components/Logo";
+import { Envelope } from "./Envelope";
 
 const NAV = [
   ["/demo", "Headquarters"],
@@ -21,6 +22,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
+    <>
+    {data && <Envelope data={data} />}
     <div className="min-h-screen overflow-x-clip md:grid md:grid-cols-[230px_1fr]">
       <aside className={`no-print bg-paper/80 backdrop-blur border-r hairline md:sticky md:top-0 md:h-screen flex flex-col ${open ? "" : "max-md:hidden"}`}>
         <div className="stripes h-2" aria-hidden />
@@ -56,6 +59,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         )}
       </div>
     </div>
+    </>
   );
 }
 
