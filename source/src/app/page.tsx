@@ -3,7 +3,7 @@ import { BRAND, PACKAGES, pricingApproved } from "@/config/brand";
 import { COLLECTIONS } from "@/config/collections";
 import { BASE } from "@/config/site";
 import { Logo } from "@/components/Logo";
-import { Bow, Sprig, Flourish } from "@/components/Ornaments";
+import { Bow, Flourish } from "@/components/Ornaments";
 import { EnvelopeArt } from "@/components/WaxSeal";
 import { EnvelopeIntro } from "@/components/EnvelopeIntro";
 import { ScaledFrame } from "@/components/ScaledFrame";
@@ -94,8 +94,6 @@ export default function Home() {
       <main id="main">
         {/* About */}
         <section className="relative max-w-6xl mx-auto px-6 pt-12 pb-24 text-center">
-          <Sprig className="hidden lg:block absolute left-4 top-20 w-24 opacity-90" />
-          <Sprig flip className="hidden lg:block absolute right-4 top-36 w-20 opacity-90" />
           <p className="script text-4xl md:text-5xl text-blue-ink">{BRAND.tagline}</p>
           <h1 className="display mt-5 text-5xl md:text-7xl leading-[1.05] max-w-4xl mx-auto">
             Every love story deserves<br className="hidden md:block" /> its own <em className="italic">BUK</em>
