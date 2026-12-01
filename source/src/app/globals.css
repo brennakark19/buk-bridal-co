@@ -137,7 +137,7 @@ body {
 .env .back { position: absolute; inset: 0; background: var(--env-paper, #efe4d4); border-radius: 4px; box-shadow: 0 24px 50px -18px rgba(0,0,0,.35); }
 .env .letter {
   position: absolute; left: 7%; right: 7%; top: 8%; bottom: 8%; background: var(--env-letter, #fffdfa); border-radius: 3px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4b2e2a;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4%; color: #4b2e2a;
   opacity: 0; transition: transform 1s .5s ease, opacity .3s .45s;
 }
 .env .front {
@@ -153,8 +153,12 @@ body {
 .env-seal { position: absolute; left: 50%; top: 58%; width: 80px; height: 80px; transform: translate(-50%, -50%); z-index: 4; transition: opacity .4s; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .env-intro.open .env { transform: translateY(80px); }
 .env-intro.open .flap { transform: rotateX(180deg); z-index: 0; }
+.env .letter { z-index: 1; }
+.env .front { z-index: 2; }
 .env-intro.open .env-seal { opacity: 0; }
-.env-intro.open .letter { transform: translateY(-48%); opacity: 1; }
+.env-intro > .env-caps:last-child { transition: opacity .3s; }
+.env-intro.open > .env-caps:last-child { opacity: 0; }
+.env-intro.open .letter { transform: translateY(-58%); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .env, .env .flap, .env .letter, .env-intro { transition: none; } }
 
 /* ---------- Example guest website (themed by design collection) ---------- */
