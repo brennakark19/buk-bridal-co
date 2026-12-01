@@ -1,12 +1,8 @@
 import Link from "next/link";
 import { BRAND, PACKAGES, pricingApproved } from "@/config/brand";
-import { COLLECTIONS } from "@/config/collections";
-import { BASE } from "@/config/site";
-import { Logo } from "@/components/Logo";
+import { SiteHeader, SiteFooter, SectionTitle } from "@/components/SiteChrome";
 import { Bow, Flourish } from "@/components/Ornaments";
-import { EnvelopeArt } from "@/components/WaxSeal";
 import { EnvelopeIntro } from "@/components/EnvelopeIntro";
-import { ScaledFrame } from "@/components/ScaledFrame";
 
 const WHY = [
   ["Made for the two of you", "Your names, your colours, your monogram. Nothing about your BUK looks like anyone else's."],
@@ -16,27 +12,9 @@ const WHY = [
 ];
 
 const OFFER = [
-  ["The planner", "Your private planning headquarters — budget, guests, checklist, vendors and decisions.", "#planner"],
-  ["The wedding website", "A beautiful site for your guests with the schedule, travel, RSVP and FAQ.", "#website"],
+  ["The planner", "Your private planning headquarters — vision board, weekend, budget, timeline, guests and vendors.", "/the-planner"],
+  ["The wedding website", "A beautiful site for your guests with the schedule, travel, RSVP, registry and FAQ.", "/the-website"],
   ["Registry & honeymoon fund", "Every registry and your honeymoon fund on your website — plus gift and thank-you tracking.", "#registry"],
-];
-
-const PLANNER_POINTS = [
-  "Your photo, your names and a live countdown to the day",
-  "A vision board with your colours and inspiration photos",
-  "Your whole wedding weekend, day by day",
-  "A budget broken down, with tax, gratuity and fees included",
-  "A timeline you check off as you go",
-  "Guest list, wedding party and every vendor's contact details",
-  "Registry, honeymoon fund and thank-you tracking",
-];
-
-const WEBSITE_POINTS = [
-  "Opens like an invitation, with your wax seal",
-  "Schedule for the whole weekend, travel and hotel blocks",
-  "Online RSVP with meal choices and dietary needs",
-  "Your registry, FAQ and dress code",
-  "Never shows guest addresses, your budget or private notes",
 ];
 
 const STEPS = [
@@ -54,16 +32,6 @@ const FAQ = [
   ["Can we keep everything afterwards?", "Yes. Download your planning at any time — it's yours."],
 ];
 
-function SectionTitle({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
-  return (
-    <div className="text-center">
-      <p className="script text-3xl text-blue-ink">{kicker}</p>
-      <h2 className="display text-4xl md:text-5xl mt-1">{title}</h2>
-      <div className="pearls mt-6" />
-      {children && <p className="mt-6 text-espresso-soft leading-relaxed max-w-2xl mx-auto">{children}</p>}
-    </div>
-  );
-}
 
 export default function Home() {
   return (
@@ -77,21 +45,7 @@ export default function Home() {
         letterMain={BRAND.tagline}
       />
 
-      <div className="stripes h-2" aria-hidden />
-      <header className="max-w-6xl mx-auto px-6 pt-8 pb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <nav className="hidden md:flex gap-6 eyebrow" aria-label="Main">
-          <a href="#offer" className="hover:text-espresso">What we offer</a>
-          <a href="#planner" className="hover:text-espresso">Planner</a>
-          <a href="#website" className="hover:text-espresso">Website</a>
-          <a href="#pricing" className="hover:text-espresso">Pricing</a>
-        </nav>
-        <div className="md:hidden" />
-        <Logo />
-        <div className="flex justify-end gap-6 items-center">
-          <a href="#faq" className="hidden md:inline eyebrow hover:text-espresso">Questions</a>
-          <Link href="/start" className="btn btn-ghost !py-2 !px-4 hidden sm:inline-flex">Begin yours</Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main">
         {/* About */}
@@ -133,54 +87,14 @@ export default function Home() {
           <SectionTitle kicker="what we" title="Offer" />
           <div className="grid md:grid-cols-3 gap-8 mt-16">
             {OFFER.map(([t, d, href], i) => (
-              <a key={t} href={href} className="relative arch bg-paper border hairline px-8 pt-16 pb-10 text-center shadow-[0_30px_60px_-40px_rgba(75,46,42,.35)] hover:-translate-y-1 transition">
+              <Link key={t} href={href} className="relative arch bg-paper border hairline px-8 pt-16 pb-10 text-center shadow-[0_30px_60px_-40px_rgba(75,46,42,.35)] hover:-translate-y-1 transition">
                 {i === 1 && <Bow className="absolute -top-7 left-1/2 -translate-x-1/2 w-28" />}
                 <p className="script text-3xl text-blue-ink">{["one", "two", "three"][i]}</p>
                 <h3 className="display text-3xl mt-1">{t}</h3>
                 <p className="text-sm text-espresso-soft mt-3 leading-relaxed">{d}</p>
-                <p className="eyebrow mt-6">See more ↓</p>
-              </a>
+                <p className="eyebrow mt-6">{href.startsWith("#") ? "See more ↓" : "See more →"}</p>
+              </Link>
             ))}
-          </div>
-        </section>
-
-        {/* Planner */}
-        <section id="planner" className="bg-blush/70 scallop-top scallop-bottom py-28 px-6" style={{ ["--scallop" as string]: "#f6ece6" }}>
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-[.85fr_1.15fr] gap-14 items-center">
-            <div>
-              <p className="script text-3xl text-blue-ink">your private</p>
-              <h2 className="display text-4xl md:text-5xl mt-1">Wedding planner</h2>
-              <p className="mt-5 text-espresso-soft leading-relaxed">Everything you&apos;d keep in a binder, finally beautiful — and only for you and the people you invite.</p>
-              <ul className="mt-6 space-y-2.5 text-sm">{PLANNER_POINTS.map((x) => <li key={x} className="flex gap-2"><span aria-hidden className="text-blue-ink">♡</span>{x}</li>)}</ul>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/demo" className="btn btn-dark">Open the planner demo</Link>
-              </div>
-              <p className="mt-3 text-xs text-espresso-soft">A fictional couple — try anything, nothing leaves your browser.</p>
-            </div>
-            <div className="relative">
-              <div className="rounded-[22px] bg-[#3b2a27] p-2.5 shadow-[0_40px_80px_-40px_rgba(75,46,42,.6)]">
-                <ScaledFrame src={`${BASE}/demo/?embed=1`} title="Planner preview" className="rounded-[14px] bg-ivory" />
-              </div>
-              <div className="mx-auto h-3 w-2/3 rounded-b-2xl bg-[#d8ccbd]" />
-            </div>
-          </div>
-        </section>
-
-        {/* Website */}
-        <section id="website" className="max-w-6xl mx-auto px-6 py-28">
-          <div className="grid lg:grid-cols-[1fr_auto] gap-14 items-center">
-            <div className="order-2 lg:order-1">
-              <p className="script text-3xl text-blue-ink">for your guests</p>
-              <h2 className="display text-4xl md:text-5xl mt-1">Your wedding website</h2>
-              <p className="mt-5 text-espresso-soft leading-relaxed max-w-xl">We build a wedding website for you to send to your guests, with everything they need for the day — in the same design as your planner.</p>
-              <ul className="mt-6 space-y-2.5 text-sm">{WEBSITE_POINTS.map((x) => <li key={x} className="flex gap-2"><span aria-hidden className="text-blue-ink">♡</span>{x}</li>)}</ul>
-              <div className="mt-8"><Link href="/wedding-website" className="btn btn-dark">See an example website</Link></div>
-            </div>
-            <div className="order-1 lg:order-2 mx-auto w-[260px] sm:w-[290px]">
-              <div className="rounded-[42px] bg-[#3b2a27] p-2.5 shadow-[0_40px_80px_-40px_rgba(75,46,42,.6)]">
-                <ScaledFrame src={`${BASE}/wedding-website/?embed=1&c=old-money`} title="Wedding website preview" width={390} height={800} className="rounded-[34px] bg-ivory" />
-              </div>
-            </div>
           </div>
         </section>
 
@@ -196,25 +110,6 @@ export default function Home() {
               ))}
             </div>
             <p className="text-center text-xs text-espresso-soft mt-6">BUK links to the registries you already use — we never take a cut of your gifts.</p>
-          </div>
-        </section>
-
-        {/* Collections */}
-        <section id="collections" className="max-w-6xl mx-auto px-6 py-28">
-          <SectionTitle kicker="choose the" title="Design collections">
-            Each collection changes the lettering, colours, envelope and details of your planner and website. Tap one to see the example website in that style.
-          </SectionTitle>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mt-14">
-            {COLLECTIONS.map((c) => (
-              <Link key={c.slug} href={`/wedding-website?c=${c.slug}`} className="sheet p-4 hover:-translate-y-1 transition">
-                <div className="rounded-xl p-6" style={{ background: c.colors.envelope }}>
-                  <EnvelopeArt paper={c.colors.paper} flap={c.colors.line} seal={c.colors.seal} ink={c.colors.envelopeInk} text="&" className="w-4/5 mx-auto" />
-                </div>
-                <h3 className="display text-xl mt-4">{c.name}</h3>
-                <p className="text-xs text-espresso-soft mt-1">{c.tagline}</p>
-                <div className="flex gap-1.5 mt-3">{[c.colors.accent, c.colors.accent2, c.colors.seal, c.colors.line].map((x, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border hairline" style={{ background: x }} />)}</div>
-              </Link>
-            ))}
           </div>
         </section>
 
@@ -280,14 +175,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t hairline">
-        <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row gap-6 justify-between items-center text-xs text-espresso-soft">
-          <Logo small />
-          <p>{BRAND.est} · Made with love in Michigan</p>
-          <p className="flex gap-4"><Link href="/privacy" className="underline">Privacy</Link><Link href="/demo" className="underline">Planner demo</Link><Link href="/wedding-website" className="underline">Example website</Link></p>
-        </div>
-        <div className="stripes h-2" aria-hidden />
-      </footer>
+      <SiteFooter />
     </>
   );
 }
