@@ -29,19 +29,34 @@ export default function FinanceCenter() {
   };
 
   return (
-    <>
-      <PageTitle eyebrow="Wedding budget" title="Every number, in one place">
+    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <PageTitle eyebrow="Where the money goes" title="Budget">
         <div className="flex gap-2 no-print">
           <button className="btn btn-ghost !py-2" onClick={exportCSV}>Export CSV</button>
           <button className="btn btn-ghost !py-2" onClick={() => window.print()}>Print report</button>
         </div>
       </PageTitle>
 
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-5 sheet p-6 mb-6" aria-label="Summary">
-        <Stat value={formatMoney(s.projected)} label="projected true cost" />
-        <Stat value={formatMoney(s.committed)} label="committed (contracted)" />
-        <Stat value={formatMoney(s.paid)} label="paid" />
-        <Stat value={formatMoney(s.headroom)} label={s.overBudget ? "over budget" : "headroom"} tone={s.overBudget ? "warn" : "good"} />
+      <section className="grid lg:grid-cols-[1fr_1fr] gap-12 mb-12" aria-label="Summary">
+        <div>
+          <p className="p-num text-6xl md:text-8xl leading-none">{formatMoney(s.projected)}</p>
+          <p className="text-xl mt-3">{s.overBudget ? `${formatMoney(-s.headroom)} over` : `${formatMoney(s.headroom)} under`} the {formatMoney(s.spendable)} you planned to spend</p>
+          <div className="h-1.5 bg-line rounded-full mt-6" role="progressbar" aria-valuenow={Math.round((s.projected / Math.max(1, data.finance.budgetTarget)) * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className={`h-1.5 rounded-full ${s.overBudget ? "bg-rose" : "bg-blue-deep"}`} style={{ width: `${Math.min(100, (s.projected / Math.max(1, data.finance.budgetTarget)) * 100)}%` }} />
+          </div>
+          <div className="flex justify-between text-sm text-espresso-soft mt-2"><span>{Math.round((s.projected / Math.max(1, data.finance.budgetTarget)) * 100)}% of your {formatMoney(data.finance.budgetTarget)} budget</span><span>{formatMoney(s.paid)} paid so far</span></div>
+          <p className="text-xs text-espresso-soft mt-4">Every total includes tax, service fees, gratuity and delivery. {formatMoney(s.emergencyFund)} is kept aside as a cushion.</p>
+        </div>
+        <div>
+          <p className="eyebrow pb-2">Where the money goes</p>
+          <ul>{s.byCategory.map((c) => (
+            <li key={c.category} className="grid grid-cols-[8rem_1fr_6rem] gap-4 items-center py-2.5 border-b hairline">
+              <span>{c.category}</span>
+              <span className="h-1.5 bg-line rounded-full"><span className="block h-1.5 bg-blue-deep rounded-full" style={{ width: `${Math.min(100, (c.total / Math.max(1, s.byCategory[0]?.total || 1)) * 100)}%` }} /></span>
+              <span className="text-right tabular-nums">{formatMoney(c.total)}</span>
+            </li>
+          ))}</ul>
+        </div>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
@@ -94,15 +109,10 @@ export default function FinanceCenter() {
           </Panel>
 
 
-          <Panel title="By category">
-            <ul className="space-y-2 text-sm">{s.byCategory.map((c) => (
-              <li key={c.category}><div className="flex justify-between"><span>{c.category}</span><span className="tabular-nums">{formatMoney(c.total)}</span></div>
-                <div className="h-1 bg-line mt-1"><div className="h-1 bg-blue-deep" style={{ width: `${Math.min(100, (c.total / Math.max(1, s.projected)) * 100)}%` }} /></div></li>
-            ))}</ul>
-          </Panel>
+
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

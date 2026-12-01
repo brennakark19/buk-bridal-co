@@ -25,6 +25,16 @@
 | Accessibility | Partial | Keyboard focus, labels, skip link and reduced motion are done. A full audit with a screen reader is still needed. |
 | PWA | Partial | Manifest and icon are done. Offline support is not. |
 
+## Planner tabs (Allman-style, themed by design collection) — Working
+- Overview: cover photo upload, "The ___s", date, location, live countdown, key numbers, arrangeable sections
+- Vision board: palette swatches + inspiration photo upload (photos resized in the browser)
+- Weekend: day-by-day schedule
+- Budget: big total, breakdown bars, true-cost lines, payments
+- Timeline: To do → Waiting → Done, hide finished, appointments
+- Guest list, Wedding party, Vendors (table with status + contacts), Registry (links + gift / thank-you tracking), Honeymoon fund (goal, gifts, thank-yous), Notes, Decisions
+- Your website: intake form for the official guest website. **Partial:** sending opens a pre-filled email to BUK; it will post to the admin dashboard once the database is connected.
+- Example guest website with RSVP, registry and honeymoon fund — **example only** (RSVPs stay in the visitor's browser).
+
 ## Next (Phase 2, reprioritised after the Zola comparison)
 - Guest website with online RSVP, kept separate from private data
 - Address-collection link

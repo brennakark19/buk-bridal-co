@@ -4,6 +4,7 @@ import { usePlanner, STORAGE_KEY } from "@/lib/store";
 import { PageTitle, Panel } from "@/components/planner/Shell";
 import { TextInput, download } from "@/components/planner/inputs";
 import type { WeddingData } from "@/lib/model";
+import { COLLECTIONS } from "@/config/collections";
 
 export default function Settings() {
   const { data, update, reset, replace } = usePlanner();
@@ -12,17 +13,23 @@ export default function Settings() {
   if (!data) return null;
 
   return (
-    <>
-      <PageTitle eyebrow="Settings" title="Details & your data" />
+    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <PageTitle eyebrow="Details & your data" title="Settings" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Panel title="Wedding details">
           <div className="grid grid-cols-2 gap-3 text-xs">
             <label>Partner one<TextInput label="Partner one" value={data.couple.partner1} required onCommit={(v) => update(`Name → ${v}`, (d) => { d.couple.partner1 = v; })} /></label>
             <label>Partner two<TextInput label="Partner two" value={data.couple.partner2} required onCommit={(v) => update(`Name → ${v}`, (d) => { d.couple.partner2 = v; })} /></label>
+            <label>Married last name <span className="text-espresso-soft">(for “The ___s”)</span><TextInput label="Last name" value={data.couple.lastName} onCommit={(v) => update(`Last name → ${v}`, (d) => { d.couple.lastName = v || undefined; })} /></label>
+            <label>Design collection
+              <select className="field" value={data.collection} onChange={(e) => update(`Design → ${COLLECTIONS.find((c) => c.slug === e.target.value)?.name}`, (d) => { d.collection = e.target.value; })}>
+                {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+              </select>
+            </label>
             <label>Monogram<TextInput label="Monogram" value={data.couple.monogram} onCommit={(v) => update(`Monogram → ${v}`, (d) => { d.couple.monogram = v.slice(0, 5); })} /></label>
             <label>Wedding date<input type="date" className="field" value={data.date || ""} onChange={(e) => update(`Wedding date → ${e.target.value}`, (d) => { d.date = e.target.value || undefined; })} /></label>
             <label>Venue<TextInput label="Venue" value={data.venue} onCommit={(v) => update(`Venue → ${v}`, (d) => { d.venue = v; })} /></label>
-            <label>City<TextInput label="City" value={data.city} onCommit={(v) => update(`City → ${v}`, (d) => { d.city = v; })} /></label>
+            <label>Location shown on your overview<TextInput label="City" value={data.city} onCommit={(v) => update(`City → ${v}`, (d) => { d.city = v; })} /></label>
           </div>
         </Panel>
 
@@ -57,6 +64,6 @@ export default function Settings() {
           )}
         </Panel>
       </div>
-    </>
+    </div>
   );
 }

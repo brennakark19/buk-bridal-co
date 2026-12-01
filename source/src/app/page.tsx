@@ -18,15 +18,17 @@ const WHY = [
 const OFFER = [
   ["The planner", "Your private planning headquarters — budget, guests, checklist, vendors and decisions.", "#planner"],
   ["The wedding website", "A beautiful site for your guests with the schedule, travel, RSVP and FAQ.", "#website"],
-  ["The registry", "Every registry and your honeymoon fund on one lovely page — plus gift and thank-you tracking.", "#registry"],
+  ["Registry & honeymoon fund", "Every registry and your honeymoon fund on your website — plus gift and thank-you tracking.", "#registry"],
 ];
 
 const PLANNER_POINTS = [
-  "A headquarters page with your countdown, this week's tasks and payments due",
-  "A budget that adds tax, gratuity and fees for you",
-  "Guests with households, A, B and C lists, meals and RSVPs",
-  "A checklist timed from your wedding date",
-  "Vendors side by side, and a home for every decision",
+  "Your photo, your names and a live countdown to the day",
+  "A vision board with your colours and inspiration photos",
+  "Your whole wedding weekend, day by day",
+  "A budget broken down, with tax, gratuity and fees included",
+  "A timeline you check off as you go",
+  "Guest list, wedding party and every vendor's contact details",
+  "Registry, honeymoon fund and thank-you tracking",
 ];
 
 const WEBSITE_POINTS = [
@@ -39,7 +41,7 @@ const WEBSITE_POINTS = [
 
 const STEPS = [
   ["Choose your BUK", "Pick the package that fits, and a design collection you love."],
-  ["Tell us about your day", "A short questionnaire — names, date, venue, colours and guest count."],
+  ["Tell us everything", "A short form for your details and your vision for your wedding website."],
   ["We dress it for you", "Your planner and website arrive styled, with a timeline built around your date."],
   ["Open your envelope", "Sign in from any device, invite your partner, and share your website with guests."],
 ];
@@ -185,7 +187,7 @@ export default function Home() {
         {/* Registry */}
         <section id="registry" className="bg-blue-soft/80 scallop-top scallop-bottom py-28 px-6" style={{ ["--scallop" as string]: "#e4f7f5" }}>
           <div className="max-w-5xl mx-auto">
-            <SectionTitle kicker="your" title="Registry">
+            <SectionTitle kicker="your" title="Registry & honeymoon fund">
               One graceful page on your wedding website for every registry you choose and your honeymoon fund — and in your planner, a quiet list of who sent what, so thank-you notes never slip.
             </SectionTitle>
             <div className="grid sm:grid-cols-3 gap-6 mt-14">

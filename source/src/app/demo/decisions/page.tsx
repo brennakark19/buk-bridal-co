@@ -18,8 +18,8 @@ export default function Decisions() {
   const reminders = whatAmIForgetting(snapshot(data), today);
 
   return (
-    <>
-      <PageTitle eyebrow="Decision Center" title="Decide, then let it go" />
+    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <PageTitle eyebrow="Decide, then let it go" title="Decisions" />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
         <div className="space-y-6">
           <Panel title="Waiting on you">
@@ -79,6 +79,6 @@ export default function Decisions() {
           </Panel>
         </div>
       </div>
-    </>
+    </div>
   );
 }

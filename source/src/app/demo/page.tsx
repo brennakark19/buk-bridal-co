@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePlanner } from "@/lib/store";
-import { PageTitle, Panel, Empty, Stat } from "@/components/planner/Shell";
-import { WIDGETS, type WidgetId, type WidgetPref, type WeddingData } from "@/lib/model";
+import { Panel, Empty, Stat } from "@/components/planner/Shell";
+import { WIDGETS, familyName, type WidgetId, type WidgetPref, type WeddingData } from "@/lib/model";
+import { photoToDataURL } from "@/lib/image";
 import { summary, snapshot, daysUntil, fmtDate, fmtTime } from "@/lib/derive";
 import { formatMoney, paymentsDue } from "@/lib/finance";
 import { bucketTasks, progress, openDecisions, whatAmIForgetting } from "@/lib/tasks";
@@ -24,7 +25,7 @@ export default function Headquarters() {
 
   // Keep layout complete if new widgets were added in an update.
   const layout: WidgetPref[] = [...data.dashboard, ...WIDGETS.filter((w) => !data.dashboard.some((d) => d.id === w)).map((id) => ({ id }))];
-  const visible = layout.filter((w) => editing || !w.hidden);
+  const visible = layout.filter((w) => w.id !== "greeting" && (editing || !w.hidden));
 
   const move = (id: WidgetId, to: number) =>
     update(`Moved “${LABEL[id]}” widget`, (d) => {
@@ -41,12 +42,24 @@ export default function Headquarters() {
 
   return (
     <>
-      <PageTitle eyebrow={data.demo ? "Fictional demo · Headquarters" : "Headquarters"} title={`${data.couple.partner1} & ${data.couple.partner2}`}>
+      <Hero data={data} />
+      <Stats data={data} />
+      {data.website.status !== "submitted" && (
+        <div className="max-w-6xl mx-auto px-5 md:px-8 mt-10">
+          <div className="sheet p-6 flex flex-wrap items-center justify-between gap-4">
+            <div><p className="eyebrow">Next step</p><p className="display text-2xl mt-1">Tell us about your wedding website</p><p className="text-sm text-espresso-soft mt-1">Share your details and vision, and we&apos;ll build the website you send to your guests.</p></div>
+            <Link href="/demo/website" className="btn btn-dark">Start the form</Link>
+          </div>
+        </div>
+      )}
+      <div className="max-w-6xl mx-auto px-5 md:px-8 py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div><p className="eyebrow">At a glance</p><h2 className="script text-5xl md:text-6xl mt-1">This week</h2></div>
         <button className="btn btn-ghost !py-2" onClick={() => setEditing(!editing)} aria-pressed={editing}>
-          {editing ? "Done arranging" : "Arrange widgets"}
+          {editing ? "Done arranging" : "Arrange"}
         </button>
-      </PageTitle>
-      {editing && <p className="mb-4 text-sm text-espresso-soft">Drag widgets, or use the arrows. Hidden widgets stay here so you can bring them back.</p>}
+      </div>
+      {editing && <p className="mb-4 text-sm text-espresso-soft">Drag sections, or use the arrows. Hidden sections stay here so you can bring them back.</p>}
 
       <div className="grid md:grid-cols-2 gap-5">
         {visible.map((w) => {
@@ -72,6 +85,7 @@ export default function Headquarters() {
             </div>
           );
         })}
+      </div>
       </div>
     </>
   );
@@ -129,7 +143,7 @@ function Widget({ id, data }: { id: WidgetId; data: WeddingData }) {
       const b = bucketTasks(data.tasks, today);
       const rows = [...b.overdue.map((t) => ({ t, overdue: true })), ...b.thisWeek.map((t) => ({ t, overdue: false }))];
       return (
-        <Panel title="This week" action={<Link href="/demo/checklist" className="eyebrow underline">Checklist</Link>}>
+        <Panel title="This week" action={<Link href="/demo/timeline" className="eyebrow underline">Timeline</Link>}>
           {rows.length ? (
             <ul className="divide-y hairline">{rows.map(({ t, overdue }) => (
               <li key={t.id} className="py-2.5 flex items-center gap-3 text-sm">
@@ -235,7 +249,7 @@ function Widget({ id, data }: { id: WidgetId; data: WeddingData }) {
       return (
         <Panel title="Quick access">
           <div className="grid grid-cols-2 gap-2">
-            {[["/demo/guests#add", "Add a guest"], ["/demo/budget#simulator", "Try a budget change"], ["/demo/checklist#add", "Add a task"], ["/demo/vendors#add", "Add a vendor"]].map(([h, l]) => (
+            {[["/demo/guests#add", "Add a guest"], ["/demo/budget#simulator", "Try a budget change"], ["/demo/timeline", "Add a task"], ["/demo/vendors#add", "Add a vendor"]].map(([h, l]) => (
               <Link key={h} href={h} className="btn btn-ghost !text-[.62rem] !px-2">{l}</Link>
             ))}
           </div>
@@ -254,4 +268,89 @@ function ago(iso: string) {
   if (m < 60) return `${m}m ago`;
   if (m < 1440) return `${Math.round(m / 60)}h ago`;
   return `${Math.round(m / 1440)}d ago`;
+}
+
+function Hero({ data }: { data: WeddingData }) {
+  const { update } = usePlanner();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [err, setErr] = useState("");
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- start the live countdown on the visitor's clock
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const target = data.date ? new Date(data.date + "T16:00:00").getTime() : null;
+  const left = target && now ? Math.max(0, target - now) : 0;
+  const parts = [["days", Math.floor(left / 864e5)], ["hours", Math.floor(left / 36e5) % 24], ["minutes", Math.floor(left / 6e4) % 60], ["seconds", Math.floor(left / 1e3) % 60]] as const;
+  const flakes = Array.from({ length: 28 }, (_, i) => ({ left: (i * 37) % 100, delay: (i * 1.7) % 12, dur: 9 + (i % 7), size: 2 + (i % 3) }));
+  return (
+    <section className="p-hero" aria-label="Wedding overview">
+      {data.heroPhoto ? (
+        // eslint-disable-next-line @next/next/no-img-element -- couple's own uploaded photo (data URL)
+        <img className="bg" src={data.heroPhoto} alt="" />
+      ) : (
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 30%, #6d6d6a, #2a2a28 70%)" }} aria-hidden>
+          <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 w-full h-full opacity-40">
+            <g fill="#1d1d1b">
+              <path d="M0 600 V470 Q150 430 300 470 T600 460 T900 470 T1200 455 V600Z" opacity=".7" />
+              <path d="M520 600 V300 L600 160 L680 300 V600Z" /><path d="M590 160 L600 90 L610 160Z" />
+              <rect x="420" y="330" width="360" height="270" /><path d="M410 335 L600 240 L790 335Z" />
+              <path d="M150 600 C150 520 170 460 200 420 C230 460 250 520 250 600Z" opacity=".8" />
+              <path d="M960 600 C960 510 980 450 1010 400 C1040 450 1060 510 1060 600Z" opacity=".8" />
+            </g>
+          </svg>
+        </div>
+      )}
+      <div className="shade" aria-hidden />
+      {flakes.map((f, i) => <span key={i} className="flake" style={{ left: `${f.left}%`, animationDelay: `-${f.delay}s`, animationDuration: `${f.dur}s`, width: f.size, height: f.size }} aria-hidden />)}
+      <div className="relative px-6 py-20">
+        <p className="caps">Together with their families</p>
+        <p className="names mt-4">{familyName(data)}</p>
+        {data.date && <p className="caps mt-6">{fmtDate(data.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>}
+        {(data.venue || data.city) && <p className="caps mt-4">{[data.city].filter(Boolean).join("")}</p>}
+        <div className="mx-auto mt-8 h-px w-28 bg-white/50" />
+        {target && now !== null && (
+          <div className="mt-8 flex justify-center gap-6 sm:gap-12" role="timer" aria-label="Countdown to the wedding">
+            {parts.map(([l, n]) => <div key={l}><p className="cd">{n}</p><p className="caps !text-[.62rem] mt-2">{l}</p></div>)}
+          </div>
+        )}
+      </div>
+      <div className="absolute bottom-4 right-4 flex gap-2 no-print">
+        <button className="text-xs bg-black/40 hover:bg-black/60 rounded-full px-4 py-2" onClick={() => fileRef.current?.click()}>{data.heroPhoto ? "Change photo" : "Add your photo"}</button>
+        {data.heroPhoto && <button className="text-xs bg-black/40 hover:bg-black/60 rounded-full px-4 py-2" onClick={() => update("Removed the cover photo", (d) => { delete d.heroPhoto; })}>Remove</button>}
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => {
+          const f = e.target.files?.[0]; e.target.value = "";
+          if (!f) return;
+          try { const src = await photoToDataURL(f, 1800); update("Changed the cover photo", (d) => { d.heroPhoto = src; }); setErr(""); }
+          catch (x) { setErr(x instanceof Error ? x.message : "That photo couldn't be used."); }
+        }} />
+      </div>
+      {err && <p role="alert" className="absolute bottom-16 right-4 text-xs bg-black/60 rounded px-3 py-2">{err}</p>}
+    </section>
+  );
+}
+
+function Stats({ data }: { data: WeddingData }) {
+  const s = summary(data);
+  const p = progress(data.tasks);
+  const people = data.guests.reduce((n, g) => n + 1 + (g.plusOneAllowed ? 1 : 0), 0);
+  const booked = data.vendors.filter((v) => v.stage === "booked").length;
+  const items: [string, string, string][] = [
+    [formatMoney(s.projected), "projected budget", "/demo/budget"],
+    [String(people), "guests on the list", "/demo/guests"],
+    [`${p.done} of ${p.total}`, "timeline steps done", "/demo/timeline"],
+    [`${booked} of ${data.vendors.length}`, "vendors booked", "/demo/vendors"],
+  ];
+  return (
+    <div className="max-w-6xl mx-auto px-5 md:px-8 mt-12 grid grid-cols-2 md:grid-cols-4 border-t hairline">
+      {items.map(([n, l, href], i) => (
+        <Link key={l} href={href} className={`py-6 ${i % 2 ? "pl-5 border-l hairline" : "md:pl-0"} ${i >= 1 ? "md:pl-6 md:border-l" : ""} border-b md:border-b-0 hairline`}>
+          <p className="p-num text-4xl md:text-5xl">{n}</p>
+          <p className="eyebrow mt-2">{l}</p>
+        </Link>
+      ))}
+    </div>
+  );
 }

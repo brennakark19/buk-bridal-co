@@ -1,128 +1,102 @@
 "use client";
 import { useState } from "react";
 import { usePlanner } from "@/lib/store";
-import { PageTitle, Panel, Empty } from "@/components/planner/Shell";
-import { MoneyInput, TextInput } from "@/components/planner/inputs";
+import { Page, Empty } from "@/components/planner/Shell";
+import { MoneyInput } from "@/components/planner/inputs";
 import { formatMoney } from "@/lib/finance";
 import { uid, type Vendor, type VendorStage } from "@/lib/model";
 
-const STAGES: VendorStage[] = ["researching", "contacted", "meeting", "proposal", "booked", "declined"];
-const MEETING_QUESTIONS = [
+const STAGES: [VendorStage, string][] = [
+  ["researching", "Not contacted"], ["contacted", "Contacted"], ["meeting", "Meeting"], ["proposal", "Quote in"], ["booked", "Booked"], ["declined", "Passed"],
+];
+const pillState = (s: VendorStage) => (s === "booked" ? "done" : s === "researching" || s === "declined" ? "todo" : "waiting");
+const QUESTIONS = [
   "Is our date available, and how long will you hold it?",
-  "What exactly is included in the quote? What costs extra?",
-  "Are tax, service fees and gratuity included?",
+  "What exactly is included? What costs extra?",
+  "Are tax, service fees and gratuity included in the quote?",
   "Deposit amount and payment schedule?",
   "Cancellation and rescheduling policy?",
   "Who will actually be there on the day?",
-  "Insurance and venue requirements?",
 ];
 
 export default function Vendors() {
   const { data, update } = usePlanner();
-  const [compare, setCompare] = useState<string>("");
-  const [open, setOpen] = useState<string | null>(null);
+  const [compare, setCompare] = useState("");
+  const [f, setF] = useState({ category: "", name: "" });
   if (!data) return null;
+  const set = (id: string, s: string, fn: (v: Vendor) => void) => update(s, (d) => fn(d.vendors.find((x) => x.id === id)!));
   const cats = [...new Set(data.vendors.map((v) => v.category))];
-  const setV = (id: string, s: string, fn: (v: Vendor) => void) => update(s, (d) => fn(d.vendors.find((x) => x.id === id)!));
+  const rows = [...data.vendors].sort((a, b) => cats.indexOf(a.category) - cats.indexOf(b.category));
   const compareList = data.vendors.filter((v) => v.category === compare);
 
   return (
-    <>
-      <PageTitle eyebrow="Vendors" title="Your team" />
-      <Panel title="Pipeline" className="mb-6">
-        <div className="overflow-x-auto">
-          <div className="grid grid-cols-6 gap-3 min-w-[860px]">
-            {STAGES.map((s) => (
-              <div key={s}>
-                <h3 className="eyebrow mb-2">{s}</h3>
-                <ul className="space-y-2 min-h-12">
-                  {data.vendors.filter((v) => v.stage === s).map((v) => (
-                    <li key={v.id} className={`p-2 text-sm border hairline ${s === "booked" ? "bg-blue/50" : "bg-ivory"}`}>
-                      <button className="text-left w-full" onClick={() => setOpen(open === v.id ? null : v.id)} aria-expanded={open === v.id}>
-                        <span className="eyebrow !text-[.55rem] block">{v.category}</span>{v.name}
-                        {v.quote ? <span className="block text-xs text-espresso-soft">{formatMoney(v.quote)}</span> : null}
-                      </button>
-                      <select aria-label={`Stage for ${v.name}`} className="field !py-0.5 !text-xs mt-1" value={v.stage} onChange={(e) => setV(v.id, `${v.name} → ${e.target.value}`, (x) => { x.stage = e.target.value as VendorStage; })}>
-                        {STAGES.map((st) => <option key={st}>{st}</option>)}
-                      </select>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+    <Page eyebrow="Your team" title="Vendors" lead="Everyone you're considering and everyone you've booked, with how to reach them.">
+      <div className="overflow-x-auto -mx-2">
+        <table className="w-full text-[15px] min-w-[980px]">
+          <thead><tr className="text-left text-espresso-soft border-b-2" style={{ borderColor: "var(--p-ink)" }}>
+            <th className="p-3 font-normal w-40">Category</th><th className="p-3 font-normal">Vendor</th><th className="p-3 font-normal w-40">Status</th>
+            <th className="p-3 font-normal w-56">Contact</th><th className="p-3 font-normal w-32">Quote</th><th className="p-3 font-normal">Notes</th><th className="p-3 w-8"><span className="sr-only">Remove</span></th>
+          </tr></thead>
+          <tbody>
+            {rows.map((v) => (
+              <tr key={v.id} className="border-b hairline align-top">
+                <td className="p-3"><input className="p-input" aria-label="Category" defaultValue={v.category} list="vendor-cats" onBlur={(e) => e.target.value.trim() && e.target.value !== v.category && set(v.id, `${v.name}: category ${e.target.value}`, (x) => { x.category = e.target.value.trim(); })} /></td>
+                <td className="p-3"><input className="p-input" aria-label="Vendor" defaultValue={v.name} onBlur={(e) => e.target.value.trim() && e.target.value !== v.name && set(v.id, `Renamed vendor to ${e.target.value}`, (x) => { x.name = e.target.value.trim(); })} />
+                  <input className="p-input text-xs text-espresso-soft" aria-label="Website" placeholder="Website" defaultValue={v.website} onBlur={(e) => e.target.value !== (v.website || "") && set(v.id, `${v.name}: website updated`, (x) => { x.website = e.target.value; })} /></td>
+                <td className="p-3">
+                  <select className="p-status !min-w-0 w-full cursor-pointer" data-s={pillState(v.stage)} aria-label={`Status for ${v.name}`} value={v.stage} onChange={(e) => set(v.id, `${v.name} → ${STAGES.find(([s]) => s === e.target.value)?.[1]}`, (x) => { x.stage = e.target.value as VendorStage; })}>
+                    {STAGES.map(([s, l]) => <option key={s} value={s}>{l}</option>)}
+                  </select>
+                </td>
+                <td className="p-3 space-y-0.5">
+                  <input className="p-input" aria-label="Contact name" placeholder="Name" defaultValue={v.contact} onBlur={(e) => e.target.value !== (v.contact || "") && set(v.id, `${v.name}: contact updated`, (x) => { x.contact = e.target.value; })} />
+                  <input className="p-input text-sm" type="email" aria-label="Email" placeholder="Email" defaultValue={v.email} onBlur={(e) => e.target.value !== (v.email || "") && set(v.id, `${v.name}: email updated`, (x) => { x.email = e.target.value; })} />
+                  <input className="p-input text-sm" type="tel" aria-label="Phone" placeholder="Phone" defaultValue={v.phone} onBlur={(e) => e.target.value !== (v.phone || "") && set(v.id, `${v.name}: phone updated`, (x) => { x.phone = e.target.value; })} />
+                </td>
+                <td className="p-3"><MoneyInput label={`Quote from ${v.name}`} className="w-28" cents={v.quote || 0} onCommit={(c) => set(v.id, `${v.name}: quote ${formatMoney(c)}`, (x) => { x.quote = c || undefined; })} /></td>
+                <td className="p-3"><textarea className="p-input resize-y min-h-10 text-sm" aria-label="Notes" placeholder="Notes" defaultValue={v.notes} onBlur={(e) => e.target.value !== (v.notes || "") && set(v.id, `${v.name}: notes updated`, (x) => { x.notes = e.target.value; })} /></td>
+                <td className="p-3"><button className="text-espresso-soft hover:text-rose" aria-label={`Remove ${v.name}`} onClick={() => update(`Removed ${v.name}`, (d) => { d.vendors = d.vendors.filter((x) => x.id !== v.id); })}>✕</button></td>
+              </tr>
             ))}
-          </div>
-        </div>
-        {data.vendors.length === 0 && <Empty>No vendors yet. Add one below.</Empty>}
-      </Panel>
+          </tbody>
+        </table>
+      </div>
+      {rows.length === 0 && <Empty>No vendors yet — add your first below.</Empty>}
+      <datalist id="vendor-cats">{["Venue", "Ceremony", "Catering", "Bar", "Photography", "Videography", "Band", "DJ", "Florals", "Officiant", "Attire", "Hair & Makeup", "Cake & desserts", "Rentals", "Transportation", "Stationery", "Day-of coordinator"].map((c) => <option key={c} value={c} />)}</datalist>
 
-      {open && (() => {
-        const v = data.vendors.find((x) => x.id === open);
-        if (!v) return null;
-        return (
-          <Panel title={v.name} className="mb-6" action={<button className="text-xs underline" onClick={() => setOpen(null)}>Close</button>}>
-            <div className="grid md:grid-cols-3 gap-3 text-xs">
-              <label>Name<TextInput label="Vendor name" value={v.name} required onCommit={(s) => setV(v.id, `Renamed vendor to ${s}`, (x) => { x.name = s; })} /></label>
-              <label>Category<TextInput label="Vendor category" value={v.category} required onCommit={(s) => setV(v.id, `${v.name}: category ${s}`, (x) => { x.category = s; })} /></label>
-              <label>Quote<MoneyInput label="Quote" className="w-full" cents={v.quote || 0} onCommit={(c) => setV(v.id, `${v.name}: quote ${formatMoney(c)}`, (x) => { x.quote = c || undefined; })} /></label>
-              <label>Contact<TextInput label="Contact" value={v.contact} onCommit={(s) => setV(v.id, `${v.name}: contact updated`, (x) => { x.contact = s; })} /></label>
-              <label>Email<TextInput label="Email" value={v.email} onCommit={(s) => setV(v.id, `${v.name}: email updated`, (x) => { x.email = s; })} /></label>
-              <label>Phone<TextInput label="Phone" value={v.phone} onCommit={(s) => setV(v.id, `${v.name}: phone updated`, (x) => { x.phone = s; })} /></label>
-              <label>Your rating
-                <select className="field" value={v.rating || ""} onChange={(e) => setV(v.id, `${v.name}: rated ${e.target.value}`, (x) => { x.rating = Number(e.target.value) || undefined; })}>
-                  <option value="">—</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}
-                </select>
-              </label>
-            </div>
-            <label className="text-xs block mt-3">Notes
-              <textarea className="field min-h-24" defaultValue={v.notes} onBlur={(e) => e.target.value !== (v.notes || "") && setV(v.id, `${v.name}: notes updated`, (x) => { x.notes = e.target.value; })} />
-            </label>
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer underline text-xs">Meeting questions template</summary>
-              <ul className="list-disc pl-5 mt-2 space-y-1">{MEETING_QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ul>
-              <button className="btn btn-ghost !py-1.5 !text-[.6rem] mt-2" onClick={() => setV(v.id, `${v.name}: added meeting questions to notes`, (x) => { x.notes = `${x.notes ? x.notes + "\n\n" : ""}${MEETING_QUESTIONS.map((q) => `• ${q}\n  → `).join("\n")}`; })}>Copy into notes</button>
-            </details>
-            <button className="text-xs underline text-rose mt-4" onClick={() => { update(`Removed vendor ${v.name}`, (d) => { d.vendors = d.vendors.filter((x) => x.id !== v.id); }); setOpen(null); }}>Remove vendor</button>
-          </Panel>
-        );
-      })()}
+      <form className="sheet p-5 mt-8 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end" onSubmit={(e) => {
+        e.preventDefault();
+        if (!f.name.trim() || !f.category.trim()) return;
+        update(`Added ${f.name.trim()}`, (d) => { d.vendors.push({ id: uid(), name: f.name.trim(), category: f.category.trim(), stage: "researching" }); });
+        setF({ ...f, name: "" });
+      }}>
+        <label className="text-xs">Category<input className="field mt-1" list="vendor-cats" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} required /></label>
+        <label className="text-xs">Vendor<input className="field mt-1" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></label>
+        <button className="btn btn-dark">Add vendor</button>
+      </form>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Panel title="Compare options">
-          <select className="field mb-4" aria-label="Category to compare" value={compare} onChange={(e) => setCompare(e.target.value)}>
+      <div className="grid lg:grid-cols-2 gap-8 mt-14">
+        <section aria-label="Compare options">
+          <h2 className="display text-3xl pb-3 border-b hairline">Compare options</h2>
+          <select className="field mt-4" aria-label="Category to compare" value={compare} onChange={(e) => setCompare(e.target.value)}>
             <option value="">Choose a category…</option>{cats.map((c) => <option key={c}>{c}</option>)}
           </select>
           {compare && (compareList.length < 2 ? <Empty>Add at least two {compare.toLowerCase()} options to compare.</Empty> : (
-            <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead><tr className="eyebrow !text-[.6rem] text-left"><th className="p-2"></th>{compareList.map((v) => <th key={v.id} className="p-2">{v.name}</th>)}</tr></thead>
+            <div className="overflow-x-auto mt-4"><table className="w-full text-sm">
+              <thead><tr><th />{compareList.map((v) => <th key={v.id} className="p-2 text-left display text-lg font-normal">{v.name}</th>)}</tr></thead>
               <tbody>
-                {([["Stage", (v: Vendor) => v.stage], ["Quote", (v: Vendor) => (v.quote ? formatMoney(v.quote) : "—")], ["Your rating", (v: Vendor) => (v.rating ? "★".repeat(v.rating) : "—")], ["Notes", (v: Vendor) => v.notes || "—"]] as const).map(([label, fn]) => (
-                  <tr key={label} className="border-t hairline align-top"><th className="p-2 text-left eyebrow !text-[.6rem]">{label}</th>{compareList.map((v) => <td key={v.id} className="p-2 whitespace-pre-wrap">{fn(v)}</td>)}</tr>
+                {([["Status", (v: Vendor) => STAGES.find(([s]) => s === v.stage)?.[1]], ["Quote", (v: Vendor) => (v.quote ? formatMoney(v.quote) : "—")], ["Notes", (v: Vendor) => v.notes || "—"]] as const).map(([l, fn]) => (
+                  <tr key={l} className="border-t hairline align-top"><th className="p-2 text-left text-espresso-soft font-normal">{l}</th>{compareList.map((v) => <td key={v.id} className="p-2 whitespace-pre-wrap">{fn(v)}</td>)}</tr>
                 ))}
               </tbody>
             </table></div>
           ))}
-        </Panel>
-        <Panel title="Add a vendor"><AddVendor /></Panel>
+        </section>
+        <section aria-label="Questions to ask">
+          <h2 className="display text-3xl pb-3 border-b hairline">Questions to ask every vendor</h2>
+          <ul className="mt-4 space-y-2 text-sm list-disc pl-5">{QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ul>
+        </section>
       </div>
-    </>
-  );
-}
-
-function AddVendor() {
-  const { update } = usePlanner();
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  return (
-    <form id="add" className="space-y-2" onSubmit={(e) => {
-      e.preventDefault();
-      if (!name.trim() || !category.trim()) return;
-      update(`Added vendor ${name.trim()}`, (d) => { d.vendors.push({ id: uid(), name: name.trim(), category: category.trim(), stage: "researching" }); });
-      setName("");
-    }}>
-      <input className="field" aria-label="Vendor name" placeholder="Vendor name" value={name} onChange={(e) => setName(e.target.value)} required />
-      <input className="field" aria-label="Category" placeholder="Category (e.g. Florals)" value={category} onChange={(e) => setCategory(e.target.value)} required list="vendor-cats" />
-      <datalist id="vendor-cats">{["Venue", "Catering", "Photography", "Videography", "Music", "Florals", "Officiant", "Attire", "Hair & Makeup", "Cake", "Rentals", "Transportation", "Stationery"].map((c) => <option key={c} value={c} />)}</datalist>
-      <button className="btn btn-dark w-full !py-2">Add vendor</button>
-    </form>
+    </Page>
   );
 }

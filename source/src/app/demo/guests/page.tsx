@@ -39,8 +39,8 @@ export default function Guests() {
   const setG = (id: string, summary: string, fn: (g: Guest) => void) => update(summary, (d) => fn(d.guests.find((x) => x.id === id)!));
 
   return (
-    <>
-      <PageTitle eyebrow="Guests" title="Who's coming">
+    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <PageTitle eyebrow="Who's coming" title="Guest list">
         <div className="flex flex-wrap gap-2 no-print">
           <button className="btn btn-ghost !py-2" onClick={() => fileRef.current?.click()}>Import CSV</button>
           <button className="btn btn-ghost !py-2" onClick={() => download("buk-guests.csv", toCSV(guests))}>Export CSV</button>
@@ -159,7 +159,7 @@ export default function Guests() {
           </Panel>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

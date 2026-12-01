@@ -1,11 +1,12 @@
 // Builds a starting plan from the questionnaire. Pure + tested.
 import type { WeddingData } from "./model";
-import { WIDGETS } from "./model";
+import { WIDGETS, emptyWebsite } from "./model";
 import { DEFAULT_ASSUMPTIONS } from "./guests";
 
 export interface Answers {
   partner1: string;
   partner2: string;
+  lastName?: string;
   date?: string; // ISO
   venue?: string;
   city?: string;
@@ -83,7 +84,7 @@ export function buildPlan(a: Answers, today = new Date()): WeddingData {
   return {
     version: 2,
     demo: false,
-    couple: { partner1: a.partner1.trim(), partner2: a.partner2.trim(), monogram: `${a.partner1.trim()[0] || ""}&${a.partner2.trim()[0] || ""}` },
+    couple: { partner1: a.partner1.trim(), partner2: a.partner2.trim(), lastName: a.lastName?.trim() || undefined, monogram: `${a.partner1.trim()[0] || ""}&${a.partner2.trim()[0] || ""}` },
     date: a.date || undefined,
     venue: a.venue?.trim() || undefined,
     city: a.city?.trim() || undefined,
@@ -99,5 +100,12 @@ export function buildPlan(a: Answers, today = new Date()): WeddingData {
     activity: [{ at: today.toISOString(), text: "Your BUK was created" }],
     dashboard: WIDGETS.map((w) => ({ id: w })),
     flags: { hasRainPlan: false, hasDayOfTimeline: false, outdoorElements: false },
+    vision: { text: "", palette: [], photos: [] },
+    weekend: [],
+    party: [],
+    registries: [],
+    honeymoon: { destination: "", goal: 0, link: "", message: "", gifts: [] },
+    notes: [],
+    website: { ...emptyWebsite(), displayNames: `${a.partner1.trim()} & ${a.partner2.trim()}`, collection: a.collection || "old-money" },
   };
 }

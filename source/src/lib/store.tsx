@@ -3,7 +3,7 @@
 // (localStorage). Every change is recorded in recent activity and can be undone.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { WeddingData } from "./model";
+import { normalize, type WeddingData } from "./model";
 import { demoWedding } from "./demo";
 
 const KEY = "buk-planner-v2";
@@ -35,7 +35,7 @@ export function PlannerProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(KEY);
       const parsed = raw ? (JSON.parse(raw) as WeddingData) : null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
-      setData(parsed?.version === 2 ? parsed : demoWedding());
+      setData(parsed?.version === 2 ? normalize(parsed) : demoWedding());
       setStatus("ready");
     } catch {
       setData(demoWedding());
@@ -81,7 +81,7 @@ export function PlannerProvider({ children }: { children: React.ReactNode }) {
       canUndo: undoInfo.n > 0,
       lastChange: undoInfo.last,
       reset: () => { history.current = []; setUndoInfo({ n: 0 }); setData(demoWedding()); },
-      replace: (d) => { history.current = []; setUndoInfo({ n: 0 }); setData(d); },
+      replace: (d) => { history.current = []; setUndoInfo({ n: 0 }); setData(normalize(d)); },
     }),
     [data, status, error, update, undo, undoInfo],
   );

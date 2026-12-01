@@ -1,4 +1,4 @@
-:HL["/buk-bridal-co/_next/static/chunks/3kodqsx2hefbf.css","style"]
+:HL["/buk-bridal-co/_next/static/chunks/0b9o0xeij-j7k.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"pnlp5Rm6jIz_XAbNIUwTj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"DbxUuJuuT-4yv57XnW9Fn","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

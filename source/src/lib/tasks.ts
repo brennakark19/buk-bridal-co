@@ -13,6 +13,8 @@ export interface Task {
   /** Ids of tasks that must be finished first. */
   dependsOn?: string[];
   notes?: string;
+  /** Started but waiting on someone else (shown as "Waiting"). */
+  waiting?: boolean;
 }
 
 const dayMs = 864e5;

@@ -100,7 +100,7 @@ export function GuestSite() {
 
       <header className="g-hero text-center px-6 pt-16 pb-20">
         <nav className="g-nav flex flex-wrap justify-center gap-x-7 gap-y-2" aria-label="Wedding website">
-          {["Our story", "Schedule", "Travel", "RSVP", "Registry", "FAQ"].map((n) => <a key={n} href={`#${n.toLowerCase().replace(/\s/g, "-")}`}>{n}</a>)}
+          {["Our story", "Schedule", "Travel", "RSVP", "Registry", "Honeymoon", "FAQ"].map((n) => <a key={n} href={`#${n.toLowerCase().replace(/\s/g, "-")}`}>{n}</a>)}
         </nav>
         <p className="g-caps mt-16">Together with their families</p>
         <h1 className="g-script mt-4">Eleanor <span className="g-amp">&amp;</span> James</h1>
@@ -147,6 +147,13 @@ export function GuestSite() {
         <RegistryCards />
       </section>
 
+      <section id="honeymoon" className="g-section">
+        <p className="g-caps">Honeymoon fund</p>
+        <h2 className="g-h2">The Amalfi Coast</h2>
+        <p className="g-p">Help us toast to our first adventure as newlyweds — a dinner in Positano, a boat day, a sunset or two.</p>
+        <HoneymoonCard />
+      </section>
+
       <section id="faq" className="g-section">
         <p className="g-caps">Good to know</p>
         <h2 className="g-h2">Questions</h2>
@@ -178,6 +185,19 @@ function RegistryCards() {
       </div>
       {note && <p role="status" className="g-p !mt-6">This is an example. On a real BUK, “{note}” opens the couple&apos;s own registry page.</p>}
     </>
+  );
+}
+
+function HoneymoonCard() {
+  const [note, setNote] = useState(false);
+  const raised = 650, goal = 6000;
+  return (
+    <div className="g-card max-w-md mx-auto mt-10">
+      <p className="g-display text-4xl">${raised.toLocaleString()} <span className="g-muted text-lg">of ${goal.toLocaleString()}</span></p>
+      <div className="h-1.5 rounded-full mt-4" style={{ background: "var(--g-line)" }}><div className="h-1.5 rounded-full" style={{ width: `${(raised / goal) * 100}%`, background: "var(--g-accent)" }} /></div>
+      <button className="g-btn mt-6" onClick={() => setNote(true)}>Contribute</button>
+      {note && <p role="status" className="g-muted text-sm mt-4">This is an example. On a real BUK, this opens the couple&apos;s own honeymoon fund — BUK never handles the money.</p>}
+    </div>
   );
 }
 

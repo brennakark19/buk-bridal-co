@@ -1,65 +1,70 @@
 "use client";
+import "@fontsource/bodoni-moda/400.css";
+import "@fontsource/italianno/400.css";
+import "@fontsource/great-vibes/400.css";
+import "@fontsource/fraunces/400.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/allura/400.css";
+import "@fontsource/playfair-display/400.css";
+import "@fontsource/lora/400.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { usePlanner } from "@/lib/store";
-import { Logo } from "@/components/Logo";
+import { weddingTitle } from "@/lib/model";
+import { COLLECTIONS } from "@/config/collections";
 import { Envelope } from "./Envelope";
 
-const NAV = [
-  ["/demo", "Headquarters"],
+export const TABS = [
+  ["/demo", "Overview"],
+  ["/demo/vision", "Vision"],
+  ["/demo/weekend", "Weekend"],
   ["/demo/budget", "Budget"],
-  ["/demo/guests", "Guests"],
-  ["/demo/checklist", "Checklist"],
+  ["/demo/timeline", "Timeline"],
+  ["/demo/guests", "Guest list"],
+  ["/demo/party", "Wedding party"],
   ["/demo/vendors", "Vendors"],
-  ["/demo/decisions", "Decisions"],
-  ["/demo/settings", "Settings & data"],
+  ["/demo/registry", "Registry"],
+  ["/demo/honeymoon", "Honeymoon fund"],
+  ["/demo/notes", "Notes"],
+  ["/demo/website", "Your website"],
+  ["/demo/settings", "Settings"],
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  const path = (usePathname() || "/demo").replace(/\/$/, "") || "/demo";
   const { data, status, error, canUndo, undo, lastChange } = usePlanner();
-  const [open, setOpen] = useState(false);
+  const c = COLLECTIONS.find((x) => x.slug === data?.collection) || COLLECTIONS[0];
+  const k = c.colors;
+  const vars = {
+    "--p-bg": k.bg, "--p-paper": k.paper, "--p-ink": k.ink, "--p-muted": k.muted, "--p-line": k.line,
+    "--p-accent": k.accent, "--p-accent2": k.accent2, "--p-seal": k.seal,
+    "--p-display": `'${c.fonts.display}', Georgia, serif`, "--p-script": `'${c.fonts.script}', cursive`, "--p-body": `'${c.fonts.body}', system-ui, sans-serif`,
+  } as React.CSSProperties;
 
   return (
-    <>
-    {data && <Envelope data={data} />}
-    <div className="min-h-screen overflow-x-clip md:grid md:grid-cols-[230px_1fr]">
-      <aside className={`no-print bg-paper/80 backdrop-blur border-r hairline md:sticky md:top-0 md:h-screen flex flex-col ${open ? "" : "max-md:hidden"}`}>
-        <div className="stripes h-2" aria-hidden />
-        <div className="p-7 text-center"><Logo small href="/" /><div className="pearls mt-5" /></div>
-        <nav className="flex-1 px-3" aria-label="Planner">
-          {NAV.map(([href, label]) => {
-            const active = path === href;
-            return (
-              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
-                className={`block px-4 py-2.5 my-0.5 text-sm rounded-full ${active ? "bg-blue/70 text-espresso" : "text-espresso-soft hover:bg-blush"}`}>
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        {data?.demo && <p className="m-4 p-4 text-xs bg-blue-soft rounded-2xl leading-relaxed">You're viewing a <strong>fictional demo</strong>. Changes save only in this browser.</p>}
-      </aside>
-
-      <div className="min-w-0">
-        <div className="no-print md:hidden flex items-center justify-between px-4 py-3 border-b hairline bg-paper sticky top-0 z-20">
-          <Logo small href="/" />
-          <button className="btn btn-ghost !py-1.5 !px-3" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
+    <div className="planner" style={vars}>
+      {data && <Envelope data={data} />}
+      <header className="no-print p-header">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 pt-6 flex items-center justify-between gap-4">
+          <Link href="/demo" className="script p-title">{data ? weddingTitle(data) : "Your BUK"}</Link>
+          <Link href="/" className="p-pill">BUK Bridal Co.</Link>
         </div>
-        {error && <div role="alert" className="m-4 p-3 border border-rose text-rose text-sm">{error}</div>}
-        <main id="main" className="p-4 md:p-10 max-w-6xl">
-          {status === "loading" ? <Loading /> : children}
-        </main>
-        {canUndo && (
-          <div role="status" className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 bg-paper text-espresso border hairline rounded-full text-sm px-5 py-2.5 flex gap-4 items-center shadow-lg z-30">
-            <span className="max-w-[50vw] truncate">{lastChange}</span>
-            <button className="underline" onClick={undo}>Undo</button>
-          </div>
-        )}
-      </div>
+        <nav className="max-w-6xl mx-auto px-5 md:px-8 mt-4 p-tabs" aria-label="Planner">
+          {TABS.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+          ))}
+        </nav>
+      </header>
+      {data?.demo && <p className="no-print p-demo">You&apos;re viewing a fictional demo couple. Changes save only in this browser.</p>}
+      {error && <div role="alert" className="max-w-6xl mx-auto mt-4 px-5 text-sm" style={{ color: "#b5523f" }}>{error}</div>}
+      <main id="main">{status === "loading" ? <div className="max-w-6xl mx-auto px-5 md:px-8 py-10"><Loading /></div> : children}</main>
+      {canUndo && (
+        <div role="status" className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 p-toast text-sm px-5 py-2.5 flex gap-4 items-center shadow-lg z-30">
+          <span className="max-w-[50vw] truncate">{lastChange}</span>
+          <button className="underline" onClick={undo}>Undo</button>
+        </div>
+      )}
     </div>
-    </>
   );
 }
 
@@ -67,14 +72,32 @@ export function Loading() {
   return <div aria-busy="true" className="space-y-4">{[1, 2, 3].map((i) => <div key={i} className="h-24 sheet animate-pulse" />)}</div>;
 }
 
+/** Page wrapper with the Allman-style script heading. */
+export function Page({ eyebrow, title, lead, actions, children }: { eyebrow?: string; title: string; lead?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <header className="mb-10 pb-8 border-b hairline flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-3xl">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <h1 className="script p-h1">{title}</h1>
+          {lead && <p className="mt-4 text-lg leading-relaxed text-espresso-soft">{lead}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap gap-2 no-print">{actions}</div>}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/** Kept for older pages: renders the same heading without the page wrapper. */
 export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-10 pb-8 border-b hairline flex flex-wrap items-end justify-between gap-6">
       <div>
-        {eyebrow && <p className="script text-2xl text-blue-ink">{eyebrow.toLowerCase()}</p>}
-        <h1 className="display text-4xl md:text-5xl mt-1">{title}</h1>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h1 className="script p-h1">{title}</h1>
       </div>
-      {children}
+      {children && <div className="no-print">{children}</div>}
     </header>
   );
 }

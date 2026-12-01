@@ -34,7 +34,7 @@ function Start() {
       const existing = localStorage.getItem(STORAGE_KEY);
       if (existing && JSON.parse(existing).demo === false && !confirm("You already have a BUK in this browser. Replace it?")) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPlan(a)));
-      router.push("/demo");
+      router.push("/demo/website");
     } catch {
       setErrors(["Your browser blocked saving. Check that cookies and site data are allowed."]);
     }
@@ -56,6 +56,7 @@ function Start() {
           {step === 0 && <>
             <label className="block text-sm">Your first name<input className="field mt-1" value={a.partner1} onChange={(e) => set("partner1", e.target.value)} autoComplete="given-name" required /></label>
             <label className="block text-sm">Your partner's first name<input className="field mt-1" value={a.partner2} onChange={(e) => set("partner2", e.target.value)} required /></label>
+            <label className="block text-sm">Your married last name <span className="text-espresso-soft">(optional — for “The ___s”)</span><input className="field mt-1" value={a.lastName || ""} onChange={(e) => set("lastName", e.target.value)} /></label>
             <label className="block text-sm">Wedding date <span className="text-espresso-soft">(leave blank if undecided)</span><input type="date" className="field mt-1" value={a.date || ""} onChange={(e) => set("date", e.target.value || undefined)} /></label>
           </>}
           {step === 1 && <>
